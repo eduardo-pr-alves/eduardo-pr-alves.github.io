@@ -1,0 +1,11 @@
+---
+layout: default
+---
+<div class="dia">{% include data-longa.html data=page.date %}</div>
+{% include entrada.html entrada=page %}
+
+<div class="navegacao">
+  {%- if page.previous %}&laquo; <a href="{{ page.previous.url | relative_url }}">entrada anterior</a>{% endif %}
+  {%- if page.previous and page.next %} | {% endif %}
+  {%- if page.next %}<a href="{{ page.next.url | relative_url }}">próxima entrada</a> &raquo;{% endif %}
+</div>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} - {% endif %}{{ site.journal_name }}</title>
+  <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 160 }}">
+  <link rel="stylesheet" href="{{ '/css/lj.css' | relative_url }}">
+  <link rel="icon" href="{{ '/img/favicon.svg' | relative_url }}" type="image/svg+xml">
+  {% feed_meta %}
+  <script>
+    // Remove o service worker do site antigo (Treino Semanal), se ainda estiver instalado.
+    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations()
+      .then(rs => rs.forEach(r => r.unregister()));
+  </script>
+</head>
+<body>
+<div id="pagina">
+
+  <div id="topo">
+    <div id="topo-titulo">
+      <a href="{{ '/' | relative_url }}">{{ site.journal_name }}</a>
+    </div>
+    <div id="topo-sub">{{ site.tagline }}</div>
+  </div>
+
+  <div id="menu">
+    <a href="{{ '/' | relative_url }}">diário</a> |
+    <a href="{{ '/arquivo/' | relative_url }}">arquivo</a> |
+    <a href="{{ '/sobre/' | relative_url }}">info do usuário</a> |
+    <a href="{{ '/fotos/' | relative_url }}">fotos</a> |
+    <a href="{{ '/feed.xml' | relative_url }}">rss</a>
+  </div>
+
+  <table id="corpo" cellspacing="0" cellpadding="0">
+    <tr>
+      <td id="lateral" valign="top">{% include lateral.html %}</td>
+      <td id="conteudo" valign="top">{{ content }}</td>
+    </tr>
+  </table>
+
+  <div id="rodape">
+    {{ site.title }} &middot; feito à mão desde sempre &middot;
+    <span class="selo">HTML 4.01</span>
+    <span class="selo">CSS</span>
+    <span class="selo selo-800">melhor em 800x600</span>
+  </div>
+
+</div>
+</body>
+</html>

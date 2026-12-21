@@ -1,0 +1,55 @@
+<div class="caixa">
+  <div class="caixa-titulo">usuário</div>
+  <div class="caixa-corpo centro">
+    <a href="{{ '/sobre/' | relative_url }}"><img class="userpic" src="{{ '/img/userpic.svg' | relative_url }}" width="100" height="100" alt="userpic"></a><br>
+    <img class="icone-user" src="{{ '/img/user.svg' | relative_url }}" width="13" height="13" alt=""><a class="nome-user" href="{{ '/sobre/' | relative_url }}">eduardo</a><br>
+    <span class="miudo">{{ site.title }}</span>
+  </div>
+</div>
+
+<div class="caixa">
+  <div class="caixa-titulo">navegar</div>
+  <div class="caixa-corpo">
+    &raquo; <a href="{{ '/' | relative_url }}">entradas recentes</a><br>
+    &raquo; <a href="{{ '/arquivo/' | relative_url }}">arquivo</a><br>
+    &raquo; <a href="{{ '/sobre/' | relative_url }}">info do usuário</a><br>
+    &raquo; <a href="{{ '/fotos/' | relative_url }}">fotos</a><br>
+    &raquo; <a href="{{ '/feed.xml' | relative_url }}">feed rss</a>
+  </div>
+</div>
+
+<div class="caixa">
+  <div class="caixa-titulo">entradas recentes</div>
+  <div class="caixa-corpo">
+    {%- for p in site.posts limit: 6 %}
+    &middot; <a href="{{ p.url | relative_url }}">{{ p.title | default: "(sem assunto)" }}</a><br>
+    {%- endfor %}
+  </div>
+</div>
+
+{%- if site.categories.size > 0 %}
+<div class="caixa">
+  <div class="caixa-titulo">categorias</div>
+  <div class="caixa-corpo">
+    {%- assign cats = site.categories | sort %}
+    {%- for c in cats %}
+    <a href="{{ '/arquivo/' | relative_url }}#cat-{{ c[0] | slugify }}">{{ c[0] }}</a> ({{ c[1].size }}){% unless forloop.last %}, {% endunless %}
+    {%- endfor %}
+  </div>
+</div>
+{%- endif %}
+
+<div class="caixa">
+  <div class="caixa-titulo">arquivo</div>
+  <div class="caixa-corpo">
+    {%- assign anos = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
+    {%- for a in anos %}
+    &middot; <a href="{{ '/arquivo/' | relative_url }}#ano-{{ a.name }}">{{ a.name }}</a> ({{ a.items.size }})<br>
+    {%- endfor %}
+  </div>
+</div>
+
+<div class="contador">
+  <span class="miudo">entradas neste diário</span><br>
+  <span class="digitos">{% assign n = site.posts.size | prepend: "00000" %}{{ n | slice: -5, 5 }}</span>
+</div>

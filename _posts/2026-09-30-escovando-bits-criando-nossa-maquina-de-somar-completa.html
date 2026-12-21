@@ -1,0 +1,275 @@
+---
+title: "Escovando bits: criando nossa máquina de somar completa"
+date: 2026-09-30 12:04:09 -0300
+categories: ["explicando-coisas", "tecnologia"]
+tags: ["aprender", "aula", "bits", "computadores", "eletrônica", "ensinar", "tech"]
+original: "https://epribeiro.com.br/2026/09/30/escovando-bits-criando-nossa-maquina-de-somar-completa/"
+render_with_liquid: false
+---
+<h2 id="introdução">Introdução</h2>
+<p>No post anterior, finalmente conseguimos montar nossa primeira pequena máquina de somar. Combinando duas operações lógicas que já conhecíamos, o <strong>XOR</strong> e o <strong>E</strong>, conseguimos criar o nosso primeiro <strong><em>half-adder</em></strong>, uma pequena máquina capaz de somar dois bits e ainda descobrir quando acontecia aquele famoso “vai um”, o nosso <strong><em>carry</em></strong>.</p>
+<p>Se você ainda não viu os posts anteriores, recomendo começar por eles. Primeiro falamos sobre binário e operações lógicas e depois colocamos esses conceitos em prática para criar o nosso <em>half-adder</em>. Mas ficou uma coisa pendente.</p>
+<p>Lembra que eu falei que o <em>half-adder</em> ainda não era suficiente? Pois é. Hoje vamos resolver esse problema e finalmente montar uma máquina capaz de fazer a soma completa de dois bits. Vamos criar o nosso <strong><em>full-adder</em></strong>.</p>
+
+<!--more-->
+
+
+<h2 id="o-problema-do-nosso-half-adder">O problema do nosso half-adder</h2>
+<p>Antes de continuar, vamos relembrar o que o nosso <em>half-adder</em> fazia.</p>
+<p>Ele recebia dois valores:</p>
+<p><code>A e B</code></p>
+<p>E produzia dois resultados:</p>
+<p><code>Soma</code> e <code><em>Carry</em></code></p>
+<p>A tabela era essa:</p>
+<figure><table><thead><tr><th>A</th><th>B</th><th>Soma</th><th><em>Carry</em></th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td></tr></tbody></table></figure>
+<p>Até aqui tudo muito bonito.</p>
+<p>Quando colocamos <code>1 + 1</code>, o resultado é:</p>
+<p><code>10</code></p>
+<p>Ou seja, temos:</p>
+<ul>
+<li><code>0</code> na casa atual;</li>
+<li><code>1</code> que precisa ir para a próxima casa.</li>
+</ul>
+<p>Esse <code>1</code> é o nosso <em>carry</em>. O problema é que existe uma coisa que o nosso <em>half-adder</em> não sabe fazer. Ele não sabe <strong>receber um <em>carry </em>que veio de uma soma anterior</strong>. E isso é um problema enorme.</p>
+<h2 id="o-famoso-vai-um">O famoso “vai um”</h2>
+<p>Vamos voltar um pouco para a matemática que aprendemos na escola.Imagine a seguinte soma:</p>
+<div><math display="block"><semantics><mtable columnalign="right right right right"><mtr><mtd style="padding-left:0pt;padding-right:5.9776pt"><mrow></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mrow></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mrow><mn>1</mn></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:0pt"><mrow></mrow></mtd></mtr><mtr><mtd style="padding-left:0pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mrow><mn>0</mn></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mrow><mn>1</mn></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:0pt"><mrow><mn>1</mn></mrow></mtd></mtr><mtr><mtd style="border-bottom:0.06em solid;padding-left:0pt;padding-right:5.9776pt"><mrow><mo>+</mo><mspace width="1em"></mspace><mn>0</mn></mrow></mtd><mtd style="border-bottom:0.06em solid;padding-left:5.9776pt;padding-right:5.9776pt"><mrow><mn>0</mn></mrow></mtd><mtd style="border-bottom:0.06em solid;padding-left:5.9776pt;padding-right:5.9776pt"><mrow><mn>0</mn></mrow></mtd><mtd style="border-bottom:0.06em solid;padding-left:5.9776pt;padding-right:0pt"><mrow><mn>1</mn></mrow></mtd></mtr><mtr><mtd style="padding-left:0pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mrow><mn>1</mn></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mrow><mn>0</mn></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:0pt"><mrow><mn>0</mn></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{rrrr}
+ &amp;amp; &amp;amp; 1 &amp;amp; \\
+0 &amp;amp; 0 &amp;amp; 1 &amp;amp; 1 \\
++ \quad 0 &amp;amp; 0 &amp;amp; 0 &amp;amp; 1 \\
+\hline
+0 &amp;amp; 1 &amp;amp; 0 &amp;amp; 0
+\end{array}</annotation></semantics></math></div>
+<p>Vamos começar pela direita.</p>
+<p>Temos:</p>
+<p><code>1 + 1 = 10</code></p>
+<p>Então colocamos <code>0</code> na primeira casa e mandamos <code>1</code> para a próxima.</p>
+<p>Só que agora precisamos fazer:</p>
+<p><code>1 + 0 + 1</code></p>
+<p>Perceba que agora temos <strong>três valores</strong> envolvidos.</p>
+<p>Temos o primeiro <code>1</code>, o segundo <code>0</code> e também aquele <code>1</code> que veio da soma anterior.</p>
+<p>É justamente aqui que o nosso <em>half-adder</em> começa a ficar limitado. Ele sabe fazer:</p>
+<p><code>A + B</code></p>
+<p>Mas precisamos fazer:</p>
+<p><code>A + B + Carry</code></p>
+<p>Esse <em>carry </em>que veio da soma anterior recebe um nome específico: <strong><em>carry-in</em></strong>.</p>
+<p>E é justamente ele que vai transformar nosso <em>half-adder</em> em algo mais completo.</p>
+<h2 id="conhecendo-o-carry-in">Conhecendo o <em>carry-in</em></h2>
+<p>Vamos chamar nossos três valores de:</p>
+<ul>
+<li><code>A</code>: primeiro bit;</li>
+<li><code>B</code>: segundo bit;</li>
+<li><code>C-in</code>: <em>carry </em>que veio da soma anterior.</li>
+</ul>
+<p>O <code>C-in</code> significa <strong><em>Carry In</em></strong>, ou seja, o <em>carry </em>que está entrando.</p>
+<p>Agora nossa máquina precisa receber três entradas:</p>
+<figure class="aligncenter"><img alt="" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-maquina-de-somar-completa/entradas.png"/></figure>
+<p>E produzir duas saídas:</p>
+<figure class="aligncenter"><img alt="" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-maquina-de-somar-completa/saidas.png"/></figure>
+<p>O <code>Carry Out</code>, ou simplesmente <code>C-out</code>, é o <em>carry </em>que vai sair dessa operação e ser enviado para a próxima casa. Agora sim estamos começando a falar de uma máquina de somar de verdade.</p>
+<h2 id="vamos-montar-a-tabela">Vamos montar a tabela</h2>
+<p>Como temos três entradas e cada uma pode ser <code>0</code> ou <code>1</code>, temos oito possibilidades.</p>
+<p>Vamos colocar tudo na tabela:</p>
+<figure><table><thead><tr><th>A</th><th>B</th><th>C-in</th><th>Soma</th><th>C-out</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></figure>
+<p>Vamos pegar alguns casos para entender.</p>
+<h3 id="caso-1-0--0--0">Caso 1: <code>0 + 0 + 0</code></h3>
+<p>Não temos nada para somar.</p>
+<p>Resultado:</p>
+<p><code>0</code></p>
+<p>Então:</p>
+<pre><code>Soma = 0
+C-out = 0</code></pre>
+<p>Nada de muito interessante aqui.</p>
+<h3 id="caso-2-0--1--0">Caso 2: <code>0 + 1 + 0</code></h3>
+<p>Temos:</p>
+<p><code>0 + 1 = 1</code></p>
+<p>Então:</p>
+<p>E finalmente fazemos um OU entre os dois resultados.</p>
+<pre><code>Soma = 1
+C-out = 0</code></pre>
+<p>Também já conhecemos esse caso.</p>
+<h3 id="caso-3-1--1--0">Caso 3: <code>1 + 1 + 0</code></h3>
+<p>Aqui temos o nosso velho conhecido:</p>
+<p><code>1 + 1 = 10</code></p>
+<p>Portanto:</p>
+<pre><code>Soma = 0
+C-out = 1</code></pre>
+<p>Isso também já sabemos fazer com o <em>half-adder</em>.</p>
+<p>Mas agora vem a parte interessante.</p>
+<h3 id="caso-4-1--1--1">Caso 4: <code>1 + 1 + 1</code></h3>
+<p>Agora temos:</p>
+<p><code>1 + 1 + 1 = 11</code></p>
+<p>Ou seja:</p>
+<pre><code>Soma = 1
+C-out = 1</code></pre>
+<p>Esse é justamente o caso que o nosso <em>half-adder</em> sozinho não consegue resolver.</p>
+<p>Precisamos de uma máquina um pouco mais esperta.</p>
+<h2 id="descobrindo-um-padrão">Descobrindo um padrão</h2>
+<p>Mas espera aí, se você acompanhou os posts anteriores, já deve estar pensando:</p>
+<blockquote>
+<p>“Eduardo, não dá para transformar essa tabela em operações lógicas também?”</p>
+</blockquote>
+<p>É claro que dá. Vamos começar pela soma.</p>
+<p>Quando fazemos:</p>
+<p><code>A + B</code></p>
+<p>já descobrimos que podemos utilizar um <strong>XOR</strong>.</p>
+<p>Então:</p>
+<pre><code>A XOR B</code></pre>
+<p>produz a primeira parte da nossa soma.</p>
+<figure class="aligncenter"><img alt="" height="245" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-maquina-de-somar-completa/image-1.png" width="489"/></figure>
+<p>Só que ainda temos o <code>C-in</code>.</p>
+<p>Precisamos pegar o resultado desse XOR e somar novamente com o <code>C-in</code>.</p>
+<p>Então:</p>
+<pre><code>(A XOR B) XOR Cin</code></pre>
+<figure class="aligncenter"><img alt="" height="337" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-maquina-de-somar-completa/image-2.png" width="576"/></figure>
+<p>Pronto.</p>
+<p>Essa é a nossa expressão para a saída de soma:</p>
+<pre><code>Soma = A XOR B XOR Cin</code></pre>
+<p>Perceba que não inventamos nenhuma operação nova.</p>
+<p>Estamos apenas reutilizando aquilo que já aprendemos.</p>
+<h2 id="e-o-carry">E o <em>Carry</em>?</h2>
+<p>Agora precisamos descobrir quando o <code>C-out</code> deve ser <code>1</code>.</p>
+<p>Vamos olhar novamente para a nossa tabela:</p>
+<figure><table><thead><tr><th>A</th><th>B</th><th>C-in</th><th>C-out</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></figure>
+<p>Perceba uma coisa interessante.</p>
+<p>O <em>carry </em>acontece quando:</p>
+<ul>
+<li><code>A</code> e <code>B</code> são <code>1</code>;</li>
+<li>ou quando <code>C-in</code> é <code>1</code> e o resultado de <code>A XOR B</code> também é <code>1</code>.</li>
+</ul>
+<p>Isso pode ser escrito assim:</p>
+<pre><code>Cout = (A E B) OR (C-in E (A XOR B))</code></pre>
+<figure class="aligncenter"><img alt="" height="436" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-maquina-de-somar-completa/image-3.png" width="871"/></figure>
+<p>Olha só que legal.</p>
+<p>Estamos novamente usando apenas as operações que já conhecemos:</p>
+<ul>
+<li>XOR;</li>
+<li>E;</li>
+<li>OU.</li>
+</ul>
+<p>Nada de magia.</p>
+<h2 id="mas-precisamos-mesmo-montar-tudo-isso">Mas precisamos mesmo montar tudo isso?</h2>
+<p>Agora vem a parte que eu acho mais interessante.</p>
+<p>Se você olhar para a expressão:</p>
+<pre><code>Soma = A XOR B XOR C-in</code></pre>
+<p>vai perceber que podemos simplesmente fazer um XOR de <code>A</code> com <code>B</code>.</p>
+<p>Depois pegamos o resultado e fazemos outro XOR com <code>C</code>–<code>in</code>.</p>
+<p>Ou seja:</p>
+<pre><code>A ─────┐
+       XOR ─────┐
+B ─────┘        │
+                XOR ─────&gt; Soma
+Cin ────────────┘</code></pre>
+<figure class="aligncenter"><img alt="" height="323" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-maquina-de-somar-completa/image-4.png" width="642"/></figure>
+<p>Temos nossa soma.</p>
+<p>E podemos fazer algo parecido com o <em>carry</em>.</p>
+<p>Primeiro descobrimos se:</p>
+<pre><code>A E B</code></pre>
+<p>é verdadeiro.</p>
+<p>Depois verificamos:</p>
+<pre><code>(A XOR B) E C-in</code></pre>
+<p>Visualmente:</p>
+<pre><code>A ─────┐
+       E   ─────┐
+B ─────┘        │
+                OU ─────&gt; C-out
+A ─────┐        │
+       XOR ─┐   │
+B ─────┘    E   ┘
+            │
+Cin ────────┘
+</code></pre>
+<figure class="aligncenter"><img alt="" height="298" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-maquina-de-somar-completa/image-6.png" width="642"/></figure>
+<p>Agora sim temos todas as peças necessárias.</p>
+<h2 id="o-truque-dois-half-adders">O truque: dois <em>half-adders</em></h2>
+<p>Mas existe uma maneira ainda mais interessante de enxergar tudo isso.</p>
+<p>Lembra do nosso <em>half-adder</em>? Ele já sabe fazer exatamente uma parte dessa operação. Então, ao invés de criar tudo novamente do zero, podemos simplesmente colocar <strong>dois <em>half-adders</em> juntos</strong>.</p>
+<p>O primeiro recebe:</p>
+<pre><code>A
+B</code></pre>
+<p>E produz:</p>
+<pre><code>Soma parcial
+Carry parcial</code></pre>
+<figure class="aligncenter"><img alt="" height="238" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-maquina-de-somar-completa/ha-1-1-1.png" width="440"/></figure>
+<p>Depois pegamos a soma parcial e colocamos junto com o <code>C-in</code> no segundo <em>half-adder</em>.</p>
+<p>Fica mais ou menos assim:</p>
+<figure class="aligncenter"><img alt="" height="316" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-maquina-de-somar-completa/image-7.png" width="625"/></figure>
+<p>Só que agora temos um pequeno problema.</p>
+<p>Podemos ter dois <em>carries </em>diferentes:</p>
+<pre><code>Carry Parcial
+Carry 2</code></pre>
+<p>Precisamos juntar esses dois valores.</p>
+<p>E aqui entra o nosso velho amigo:</p>
+<p><strong>OU</strong>.</p>
+<p>Se qualquer um dos dois <em>carries </em>for <code>1</code>, precisamos mandar <code>1</code> para a próxima casa.</p>
+<p>Então:</p>
+<pre><code>Carry 1 ───┐
+           OU ─────&gt; C-out
+Carry 2 ───┘</code></pre>
+<p>Pronto.</p>
+<p>Acabamos de montar um <strong><em>full-adder</em> usando dois<em> half-adders</em> e uma porta OU</strong>.</p>
+<h2 id="vamos-colocar-tudo-junto">Vamos colocar tudo junto</h2>
+<p>Nosso circuito completo fica aproximadamente assim:</p>
+<figure class="aligncenter"><img alt="" height="367" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-maquina-de-somar-completa/image-9.png" width="825"/></figure>
+<p>Pode parecer um pouco assustador olhando pela primeira vez, mas perceba que nós já conhecemos todas as peças. Não criamos uma nova operação lógica, apenas pegamos aquilo que já construímos e começamos a conectar as peças.</p>
+<h2 id="vamos-testar-nosso-full-adder">Vamos testar nosso <em>full-adder</em></h2>
+<p>Vamos testar justamente o caso que o <em>half-adder</em> não conseguia resolver:</p>
+<pre><code>1 + 1 + 1</code></pre>
+<p>O primeiro <em>half-adder</em> recebe:</p>
+<pre><code>A = 1
+B = 1</code></pre>
+<p>Ele produz:</p>
+<pre><code>Soma = 0
+Carry = 1</code></pre>
+<p>Agora o segundo <em>half-adder</em> recebe:</p>
+<pre><code>Soma parcial = 0
+C-in = 1</code></pre>
+<p>Então temos:</p>
+<pre><code>0 + 1 = 1</code></pre>
+<p>A segunda soma produz:</p>
+<pre><code>Soma = 1
+Carry = 0</code></pre>
+<p>Agora pegamos os dois <em>carries</em>:</p>
+<pre><code>Carry 1 = 1
+Carry 2 = 0</code></pre>
+<p>Passamos pelo OU:</p>
+<pre><code>1 OU 0 = 1</code></pre>
+<p>Então nosso resultado final é:</p>
+<pre><code>Soma = 1
+Cout = 1</code></pre>
+<p>Ou seja:</p>
+<pre><code>1 + 1 + 1 = 11</code></pre>
+<p>Funcionou!</p>
+<h2 id="e-agora">E agora?</h2>
+<p>Agora temos algo muito mais poderoso do que aquele primeiro <em>half-adder</em>.</p>
+<p>Temos uma pequena máquina capaz de receber:</p>
+<pre><code>A
+B
+C-in</code></pre>
+<p>e devolver:</p>
+<pre><code>Soma
+C-out</code></pre>
+<p>Isso parece uma coisa extremamente simples. E, de fato, é. Mas é justamente essa simplicidade que torna tudo isso tão interessante. Porque agora podemos pegar vários desses pequenos componentes e colocar um atrás do outro.</p>
+<p>Por exemplo, podemos ter um <em>full-adder</em> para cada casa de um número binário:</p>
+<pre><math><semantics><mtable columnalign="right right right right right"><mtr><mtd style="padding-left:0pt;padding-right:5.9776pt"><mrow></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mrow></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>1</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>1</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:0pt"><mrow></mrow></mtd></mtr><mtr><mtd style="padding-left:0pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>1</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:0pt"><mn>1</mn></mtd></mtr><mtr><mtd style="border-bottom:0.06em solid;padding-left:0pt;padding-right:5.9776pt"><mrow><mo>+</mo><mspace width="1em"></mspace><mn>0</mn></mrow></mtd><mtd style="border-bottom:0.06em solid;padding-left:5.9776pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="border-bottom:0.06em solid;padding-left:5.9776pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="border-bottom:0.06em solid;padding-left:5.9776pt;padding-right:5.9776pt"><mn>1</mn></mtd><mtd style="border-bottom:0.06em solid;padding-left:5.9776pt;padding-right:0pt"><mn>1</mn></mtd></mtr><mtr><mtd style="padding-left:0pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>1</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:0pt"><mn>0</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{rrrrr}  &amp; &amp; 1 &amp; 1 &amp; \\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 1 \\ + \quad 0 &amp; 0 &amp; 0 &amp; 1 &amp; 1 \\ \hline 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0 \end{array}</annotation></semantics></math></pre>
+<p>O <em>carry </em>de uma casa passa para a próxima.</p>
+<p>E assim conseguimos somar números cada vez maiores.</p>
+<p>Aquela simples operação:</p>
+<p><code>5 + 3</code></p>
+<p>que para nós parece extremamente trivial, começa a ganhar uma nova perspectiva quando percebemos que, lá embaixo, podemos reduzir tudo a pequenos componentes trabalhando com apenas dois valores:</p>
+<p><code>0</code> e <code>1</code>.</p>
+<p>Transistores. Portas lógicas. <em>Half-adders</em>. <em>Full-adders</em>.</p>
+<p>E, quando juntamos muitos deles…</p>
+<p>Temos uma máquina capaz de fazer contas.</p>
+<p>E essa máquina é o computador.</p>
+<h2 id="conclusão">Conclusão</h2>
+<p>Nesse post finalmente transformamos nosso <strong>half-adder</strong> em um <strong>full-adder</strong>.</p>
+<p>Descobrimos que o grande problema do half-adder era não conseguir receber o carry de uma operação anterior. Para resolver isso, adicionamos o nosso <code>Cin</code> e descobrimos que podemos construir um full-adder utilizando <strong>dois half-adders e uma porta OR</strong>.</p>
+<p>No fim das contas, a lógica ficou:</p>
+<pre><code>Soma = A XOR B XOR Cin
+Cout = (A AND B) OR (Cin AND (A XOR B))</code></pre>
+<p>E isso nos permite continuar aumentando a nossa pequena máquina de somar.</p>
+<p>No próximo passo, podemos fazer justamente isso: juntar vários full-adders e descobrir como o computador consegue somar números binários maiores do que apenas <code>1 + 1 + 1</code>.</p>
+<p>Afinal, se já conseguimos fazer uma pequena máquina que soma bits…</p>
+<p>Por que não fazer uma que soma números inteiros?</p>
+<p>Até a próxima!</p>

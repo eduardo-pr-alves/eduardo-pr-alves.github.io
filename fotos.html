@@ -1,0 +1,16 @@
+---
+layout: default
+title: fotos
+permalink: /fotos/
+---
+<div class="dia">fotos</div>
+<div class="entrada">
+  <div class="entrada-texto">
+    <div class="galeria">
+      {%- assign fotos = site.static_files | where_exp: "f", "f.path contains '/img/fotos/'" | sort: "name" | reverse %}
+      {%- for f in fotos %}
+      <a href="{{ f.path | relative_url }}"><img src="{{ f.path | relative_url }}" alt="" loading="lazy"></a>
+      {%- endfor %}
+    </div>
+  </div>
+</div>
