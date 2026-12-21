@@ -1,32 +1,30 @@
 ---
 layout: default
-title: info do usuário
+title: Sobre
 permalink: /sobre/
 ---
-<div class="dia">info do usuário</div>
-<div class="entrada">
-  <div class="entrada-cabeca"><img class="icone-user" src="{{ '/img/user.svg' | relative_url }}" width="13" height="13" alt=""><b>eduardo</b></div>
-  <div class="entrada-texto">
-    <table class="perfil" cellspacing="0">
-      <tr><td class="perfil-rot" rowspan="1">userpic:</td><td><img class="userpic" src="{{ '/img/userpic.svg' | relative_url }}" width="100" height="100" alt="userpic"></td></tr>
-      <tr><td class="perfil-rot">nome:</td><td>Eduardo Pereira Ribeiro Alves</td></tr>
-      <tr><td class="perfil-rot">ocupação:</td><td>desenvolvedor Java</td></tr>
-      <tr><td class="perfil-rot">website:</td><td><a href="https://epribeiro.com.br/">epribeiro.com.br</a></td></tr>
-      <tr><td class="perfil-rot">contato:</td><td><a href="mailto:contato@epribeiro.com.br">contato@epribeiro.com.br</a></td></tr>
-      <tr><td class="perfil-rot">por aí:</td><td>
-        <a href="https://github.com/eduardo-pr-alves/">GitHub</a> &middot;
-        <a href="https://social.vivaldi.net/@EduSe7en42">Mastodon</a> &middot;
-        <a href="https://instagram.com/drado_ribeiro">Instagram</a> &middot;
-        <a href="https://x.com/EduSe7en42">X</a> &middot;
-        <a href="https://fb.com/eduardo6899">Facebook</a>
-      </td></tr>
-      <tr><td class="perfil-rot">currículo:</td><td><a href="{{ '/arquivos/curriculo-eduardo-pereira-ribeiro-alves.pdf' | relative_url }}">baixar (PDF)</a></td></tr>
-      <tr><td class="perfil-rot">fotos:</td><td><a href="{{ '/fotos/' | relative_url }}">álbum</a></td></tr>
-      <tr><td class="perfil-rot">interesses:</td><td>
-        {%- assign ts = site.tags | sort %}
-        {%- for t in ts %}<a href="{{ '/arquivo/' | relative_url }}#tag-{{ t[0] | slugify }}">{{ t[0] }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}
-      </td></tr>
-      <tr><td class="perfil-rot">estatísticas:</td><td>{{ site.posts.size }} entradas desde {% assign primeiro = site.posts | last %}{{ primeiro.date | date: "%d/%m/%Y" }}</td></tr>
-    </table>
+<section class="perfil">
+  <img class="avatar" src="{{ '/img/userpic.svg' | relative_url }}" width="112" height="112" alt="">
+  <div>
+    <h1>Eduardo Pereira Ribeiro Alves</h1>
+    <p class="meta">Desenvolvedor Java</p>
   </div>
+</section>
+
+<div class="conteudo">
+  <p>Este é o meu canto na internet: aqui escrevo sobre tecnologia, programação e as coisas da vida.
+  Desde {% assign primeiro = site.posts | last %}{% include data.html data=primeiro.date %} já são {{ site.posts.size }} posts.</p>
+
+  <h2>Contato</h2>
+  <p><a href="mailto:contato@epribeiro.com.br">contato@epribeiro.com.br</a></p>
+  <p class="redes">{% include redes.html %}</p>
+
+  <h2>Currículo</h2>
+  <p><a class="botao" href="{{ '/arquivos/curriculo-eduardo-pereira-ribeiro-alves.pdf' | relative_url }}">Baixar currículo (PDF)</a></p>
+
+  <h2>Assuntos</h2>
+  <ul class="tags">
+    {%- assign ts = site.tags | sort %}
+    {%- for t in ts %}<li><a href="{{ '/arquivo/' | relative_url }}#{{ t[0] | slugify }}">#{{ t[0] }}</a></li>{% endfor %}
+  </ul>
 </div>

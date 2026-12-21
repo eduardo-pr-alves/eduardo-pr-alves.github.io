@@ -1,48 +1,52 @@
 ---
 layout: default
-title: arquivo
+title: Arquivo
 permalink: /arquivo/
 ---
-<div class="dia">arquivo</div>
-<div class="entrada"><div class="entrada-texto">
+<header class="pagina-cabeca">
+  <h1>Arquivo</h1>
+  <p class="meta">{{ site.posts.size }} posts</p>
+</header>
+
 {%- assign anos = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
 {%- for a in anos %}
-<h3 class="arq-ano" id="ano-{{ a.name }}">{{ a.name }}</h3>
-  {%- assign meses = a.items | group_by_exp: "p", "p.date | date: '%m'" %}
-  {%- for m in meses %}
-  {%- assign im = m.name | plus: 0 | minus: 1 %}
-<div class="arq-mes">{{ site.data.pt.meses[im] }}</div>
-<ul class="arq-lista">
-    {%- for p in m.items %}
-  <li><span class="miudo">{{ p.date | date: "%d/%m" }}</span> <a href="{{ p.url | relative_url }}">{{ p.title | default: "(sem assunto)" }}</a></li>
+<section class="arq-ano">
+  <h2>{{ a.name }}</h2>
+  <ul class="arq-lista">
+    {%- for p in a.items %}
+    {%- assign im = p.date | date: "%-m" | minus: 1 %}
+    <li><a href="{{ p.url | relative_url }}">{{ p.title }}</a><time>{{ p.date | date: "%-d" }} {{ site.data.pt.meses_curtos[im] }}</time></li>
     {%- endfor %}
-</ul>
-  {%- endfor %}
+  </ul>
+</section>
 {%- endfor %}
 
-{%- if site.categories.size > 0 %}
-<h3 class="arq-ano">por categoria</h3>
-  {%- assign cats = site.categories | sort %}
-  {%- for c in cats %}
-<div class="arq-mes" id="cat-{{ c[0] | slugify }}">{{ c[0] }}</div>
-<ul class="arq-lista">
-    {%- for p in c[1] %}
-  <li><span class="miudo">{{ p.date | date: "%d/%m/%Y" }}</span> <a href="{{ p.url | relative_url }}">{{ p.title | default: "(sem assunto)" }}</a></li>
-    {%- endfor %}
-</ul>
+<section class="arq-ano">
+  <h2>Por assunto</h2>
+  {%- assign grupos = site.categories | sort %}
+  {%- for g in grupos %}
+  <details class="grupo" id="{{ g[0] | slugify }}">
+    <summary>{{ g[0] }} <span class="conta">{{ g[1].size }}</span></summary>
+    <ul class="arq-lista">
+      {%- for p in g[1] %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a><time>{{ p.date | date: "%d/%m/%Y" }}</time></li>{% endfor %}
+    </ul>
+  </details>
   {%- endfor %}
-{%- endif %}
-
-{%- if site.tags.size > 0 %}
-<h3 class="arq-ano">por tag</h3>
-  {%- assign cats = site.tags | sort %}
-  {%- for c in cats %}
-<div class="arq-mes" id="tag-{{ c[0] | slugify }}">{{ c[0] }}</div>
-<ul class="arq-lista">
-    {%- for p in c[1] %}
-  <li><span class="miudo">{{ p.date | date: "%d/%m/%Y" }}</span> <a href="{{ p.url | relative_url }}">{{ p.title | default: "(sem assunto)" }}</a></li>
-    {%- endfor %}
-</ul>
+  {%- assign grupos = site.tags | sort %}
+  {%- for g in grupos %}
+  {%- assign slug = g[0] | slugify %}
+  {%- unless site.categories[g[0]] %}
+  <details class="grupo" id="{{ slug }}">
+    <summary>#{{ g[0] }} <span class="conta">{{ g[1].size }}</span></summary>
+    <ul class="arq-lista">
+      {%- for p in g[1] %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a><time>{{ p.date | date: "%d/%m/%Y" }}</time></li>{% endfor %}
+    </ul>
+  </details>
+  {%- endunless %}
   {%- endfor %}
-{%- endif %}
-</div></div>
+</section>
+<script>
+  // Abre o assunto indicado no endereço (#tecnologia, por exemplo).
+  function abrir() { const d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView(); } }
+  addEventListener('hashchange', abrir); abrir();
+</script>
