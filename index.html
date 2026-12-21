@@ -1,30 +1,28 @@
 ---
 layout: default
 ---
-{%- if paginator.page == 1 %}
-<section class="intro">
-  <h1>Oi, eu sou o Eduardo.</h1>
-  <p>{{ site.tagline }} <a href="{{ '/sobre/' | relative_url }}">Mais sobre mim →</a></p>
-</section>
-{%- endif %}
-
-<section class="lista">
+<div class="lista">
   {%- for post in paginator.posts %}
-  <article class="item">
-    <p class="meta">
-      <time datetime="{{ post.date | date_to_xmlschema }}">{% include data.html data=post.date %}</time>
-      {%- for c in post.categories %} · {{ c }}{% endfor %}
-    </p>
-    <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
-    <p class="resumo">{{ post.content | strip_html | strip_newlines | truncatewords: 40, "…" }}</p>
+  <article class="cartao item{% if forloop.first and paginator.page == 1 %} destaque{% endif %}">
+    {% include capa.html post=post %}
+    <div class="item-corpo">
+      <p class="meta">
+        {% include selo.html cats=post.categories %}
+        <time datetime="{{ post.date | date_to_xmlschema }}">{% include data.html data=post.date %}</time>
+        · {% include leitura.html texto=post.content %}
+      </p>
+      <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
+      <p class="resumo">{{ post.content | strip_html | strip_newlines | truncatewords: 38, "…" }}</p>
+      <a class="ler" href="{{ post.url | relative_url }}">Continuar lendo →</a>
+    </div>
   </article>
   {%- endfor %}
-</section>
+</div>
 
 {%- if paginator.total_pages > 1 %}
 <nav class="paginas" aria-label="Páginas">
-  {%- if paginator.previous_page %}<a href="{{ paginator.previous_page_path | relative_url }}">← Mais recentes</a>{% else %}<span></span>{% endif %}
-  <span class="pag-num">{{ paginator.page }} / {{ paginator.total_pages }}</span>
-  {%- if paginator.next_page %}<a href="{{ paginator.next_page_path | relative_url }}">Mais antigos →</a>{% else %}<span></span>{% endif %}
+  {%- if paginator.previous_page %}<a class="botao" href="{{ paginator.previous_page_path | relative_url }}">← Mais recentes</a>{% else %}<span></span>{% endif %}
+  <span class="pag-num">página {{ paginator.page }} de {{ paginator.total_pages }}</span>
+  {%- if paginator.next_page %}<a class="botao" href="{{ paginator.next_page_path | relative_url }}">Mais antigos →</a>{% else %}<span></span>{% endif %}
 </nav>
 {%- endif %}

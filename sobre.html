@@ -3,6 +3,7 @@ layout: default
 title: Sobre
 permalink: /sobre/
 ---
+<div class="cartao post">
 <section class="perfil">
   <img class="avatar" src="{{ '/img/userpic.svg' | relative_url }}" width="112" height="112" alt="">
   <div>
@@ -17,7 +18,7 @@ permalink: /sobre/
 
   <h2>Contato</h2>
   <p><a href="mailto:contato@epribeiro.com.br">contato@epribeiro.com.br</a></p>
-  <p class="redes">{% include redes.html %}</p>
+  <p class="icones icones-grandes">{% include redes.html %}</p>
 
   <h2>Currículo</h2>
   <p><a class="botao" href="{{ '/arquivos/curriculo-eduardo-pereira-ribeiro-alves.pdf' | relative_url }}">Baixar currículo (PDF)</a></p>
@@ -27,4 +28,5 @@ permalink: /sobre/
     {%- assign ts = site.tags | sort %}
     {%- for t in ts %}<li><a href="{{ '/arquivo/' | relative_url }}#{{ t[0] | slugify }}">#{{ t[0] }}</a></li>{% endfor %}
   </ul>
+</div>
 </div>

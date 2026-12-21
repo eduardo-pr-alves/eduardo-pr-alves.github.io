@@ -3,19 +3,20 @@ layout: default
 title: Arquivo
 permalink: /arquivo/
 ---
-<header class="pagina-cabeca">
+<div class="cartao post">
+<header class="post-cabeca">
   <h1>Arquivo</h1>
-  <p class="meta">{{ site.posts.size }} posts</p>
+  <p class="meta">{{ site.posts.size }} posts publicados</p>
 </header>
 
-{%- assign anos = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
-{%- for a in anos %}
-<section class="arq-ano">
-  <h2>{{ a.name }}</h2>
+{%- assign meses = site.posts | group_by_exp: "p", "p.date | date: '%Y-%m'" %}
+{%- for m in meses %}
+{%- assign d = m.items.first.date %}{% assign im = d | date: "%-m" | minus: 1 %}
+<section class="arq-ano" id="m-{{ m.name }}">
+  <h2>{{ site.data.pt.meses[im] | capitalize }} de {{ d | date: "%Y" }}</h2>
   <ul class="arq-lista">
-    {%- for p in a.items %}
-    {%- assign im = p.date | date: "%-m" | minus: 1 %}
-    <li><a href="{{ p.url | relative_url }}">{{ p.title }}</a><time>{{ p.date | date: "%-d" }} {{ site.data.pt.meses_curtos[im] }}</time></li>
+    {%- for p in m.items %}
+    <li><a href="{{ p.url | relative_url }}">{{ p.title }}</a><time>{{ p.date | date: "%d/%m" }}</time></li>
     {%- endfor %}
   </ul>
 </section>
@@ -26,7 +27,7 @@ permalink: /arquivo/
   {%- assign grupos = site.categories | sort %}
   {%- for g in grupos %}
   <details class="grupo" id="{{ g[0] | slugify }}">
-    <summary>{{ g[0] }} <span class="conta">{{ g[1].size }}</span></summary>
+    <summary><span class="selo selo-{{ g[0] | slugify }}">{{ g[0] | replace: '-', ' ' }}</span> <span class="conta">{{ g[1].size }}</span></summary>
     <ul class="arq-lista">
       {%- for p in g[1] %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a><time>{{ p.date | date: "%d/%m/%Y" }}</time></li>{% endfor %}
     </ul>
@@ -34,9 +35,8 @@ permalink: /arquivo/
   {%- endfor %}
   {%- assign grupos = site.tags | sort %}
   {%- for g in grupos %}
-  {%- assign slug = g[0] | slugify %}
   {%- unless site.categories[g[0]] %}
-  <details class="grupo" id="{{ slug }}">
+  <details class="grupo" id="{{ g[0] | slugify }}">
     <summary>#{{ g[0] }} <span class="conta">{{ g[1].size }}</span></summary>
     <ul class="arq-lista">
       {%- for p in g[1] %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a><time>{{ p.date | date: "%d/%m/%Y" }}</time></li>{% endfor %}
@@ -45,6 +45,7 @@ permalink: /arquivo/
   {%- endunless %}
   {%- endfor %}
 </section>
+</div>
 <script>
   // Abre o assunto indicado no endereço (#tecnologia, por exemplo).
   function abrir() { const d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView(); } }

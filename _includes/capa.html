@@ -1,0 +1,6 @@
+{%- assign capa = include.post.imagem -%}{%- if include.post.sem_capa -%}{%- assign capa = nil -%}{%- endif -%}
+{%- unless capa or include.post.sem_capa -%}
+  {%- assign partes = include.post.content | split: '<img ' -%}
+  {%- if partes.size > 1 -%}{%- assign capa = partes[1] | split: 'src="' | slice: 1, 1 | first | split: '"' | first -%}{%- endif -%}
+{%- endunless -%}
+{%- if capa -%}<a class="capa" href="{{ include.post.url | relative_url }}" tabindex="-1" aria-hidden="true"><img src="{{ capa | relative_url }}" alt="" loading="lazy"></a>{%- endif -%}

@@ -1,0 +1,37 @@
+<section class="cartao perfil-mini">
+  <img class="avatar" src="{{ '/img/userpic.svg' | relative_url }}" width="72" height="72" alt="">
+  <h2>{{ site.author }}</h2>
+  <p>{{ site.tagline }}</p>
+  <p class="icones">{% include redes.html %}</p>
+  <a class="botao botao-cheio" href="{{ '/sobre/' | relative_url }}">Sobre mim</a>
+</section>
+
+<section class="cartao">
+  <h3>Categorias</h3>
+  <div class="selos">
+    {%- assign cats = site.categories | sort %}
+    {%- for c in cats %}
+    <a class="selo selo-{{ c[0] | slugify }}" href="{{ '/arquivo/' | relative_url }}#{{ c[0] | slugify }}">{{ c[0] | replace: '-', ' ' }} <span>{{ c[1].size }}</span></a>
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="cartao">
+  <h3>Posts recentes</h3>
+  <ul class="mini-lista">
+    {%- for p in site.posts limit: 5 %}
+    <li><a href="{{ p.url | relative_url }}">{{ p.title }}</a><time>{% include data.html data=p.date %}</time></li>
+    {%- endfor %}
+  </ul>
+</section>
+
+<section class="cartao">
+  <h3>Arquivo</h3>
+  <ul class="meses">
+    {%- assign meses = site.posts | group_by_exp: "p", "p.date | date: '%Y-%m'" %}
+    {%- for m in meses %}
+    {%- assign d = m.items.first.date %}{% assign im = d | date: "%-m" | minus: 1 %}
+    <li><a href="{{ '/arquivo/' | relative_url }}#m-{{ m.name }}">{{ site.data.pt.meses[im] }} {{ d | date: "%Y" }}</a><span>{{ m.items.size }}</span></li>
+    {%- endfor %}
+  </ul>
+</section>

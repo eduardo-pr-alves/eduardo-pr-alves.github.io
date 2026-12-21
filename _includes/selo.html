@@ -1,0 +1,1 @@
+{%- for c in include.cats %}<a class="selo selo-{{ c | slugify }}" href="{{ '/arquivo/' | relative_url }}#{{ c | slugify }}">{{ c | replace: '-', ' ' }}</a>{% endfor -%}
