@@ -1,0 +1,75 @@
+---
+title: "Escovando bits: criando nossa primeira máquinas de somar"
+date: 2026-09-26 12:00:00 -0300
+categories: ["tecnologia"]
+tags: ["bits", "computadores", "eletrônica", "math", "science", "tech"]
+original: "https://epribeiro.com.br/2026/09/26/escovando-bits-criando-nossa-primeira-maquinas-de-somar/"
+render_with_liquid: false
+---
+<h2 id="introdução">Introdução</h2>
+<p><a href="#introdução"></a>Como vimos no post anterior podemos, com algumas operações simples, fazermos vários testes lógicos com zeros e uns. Operações booleanas. Se você não viu o teste anterior, <a href="/2026/09/25/escovando-bits-binario-e-operadores-logicos/">pode seguir por aqui</a>.</p>
+<p>Agora, com aqueles conceitos já bem definidos, vamos pensar um pouco sobre como podemos efetivamente fazer contas com aquilo. Pequenas máquinas de somar.</p>
+<h2 id="computadores-são-máquinas-de-somar">Computadores são máquinas de somar</h2>
+<p><a href="#computadores-são-máquinas-de-somar"></a>No post anterior, falamos que todas as operações que um computador faz, das mais simples até as mais complicadas, são somas disfarçadas.</p>
+
+<!--more-->
+
+
+<p>Falamos também que o computador só entende o que é 0 e 1. Mas como ele pode somar dois números, por exemplo, 2 + 3, e nos dar o resultado 5, sendo que ele nem sabe o que é um “2”, nem um “3”? Muito menos um “5”.</p>
+<p>Bom, dentro dos computadores, temos uma peça central chamada CPU (Unidade de Processamento Central, em português) que é responsável por interpretar os comandos dos programas e executar o que quer que eles façam. Se dermos um zoom muito agressivo nessa peça, chegaremos em dois componentes que fazem toda a mágica acontecer: o <em>half-adder</em> e o <em>full-adder</em>.</p>
+<h3 id="como-o-computador-junta-dois-números">Como o computador junta dois números?</h3>
+<p><a href="#como-o-computador-junta-dois-números"></a>Na eletrônica, ciência base da programação, os componentes centrais que fazem tudo acontecer são chamados de <strong>transistores</strong>. Eles são pequenos interruptores elétricos que, quando são submetidos a uma determinada voltagem, deixam uma corrente passar. Um transistor tem dois estados: ligado, onde ele deixa a corrente passar; e desligado, onde ele não deixa. Daí que vem o 0 e 1 da programação. Nada mais é do que uma representação abstrata do “ligado” e “desligado” do transistor.</p>
+<p>Podemos representar qualquer número com esse sistema de ligado e desligado. Por exemplo: o número 3, nesse sistema, pode ser representado por <code>0011</code>. A mesma coisa com o número 2, que ficaria <code>0010</code>. O 5, por sua vez, é <code>0101</code>.</p>
+<p>Assim como na matemática tradicional, quando um número é maior que 9, na unidade, adicionamos um na dezena e recomeçamos a conta (exemplo: …7, 8, 9, <strong>1</strong>0, <strong>1</strong>1…), nos números binários acontece a mesma coisa. Só que como estamos trabalhando com apenas dois dígitos, assim que o valor chega em 1, eu passo para a próxima casa. Exemplo:</p>
+<figure><table><thead><tr><th>Milhar</th><th>Centena</th><th>Dezena</th><th>Unidade</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>1</td></tr></tbody></table></figure>
+<p>Assim, sucessivamente.</p>
+<p>Para somar dois números na matemática decimal, é simples: Eu complemento o valor de um com o valor de outro e tenho o resultado final. Dois mais dois é quatro porque se eu pego duas unidades de alguma coisa e junto com duas outras unidades dessa mesma coisa, dá quatro unidades. Vamos tentar abstrair, imaginar, esse conceito para a matemática dos binários.</p>
+<p>Comecemos simples, 1+1 = 2. Nada muito complexo para não cansar:</p>
+<div><math display="block"><semantics><mtable columnalign="right right right right"><mtr><mtd style="padding-left:0pt;padding-right:5.9776pt"><mrow></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mrow></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>1</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:0pt"><mrow></mrow></mtd></mtr><mtr><mtd style="padding-left:0pt;padding-right:5.9776pt"><mrow></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:0pt"><mn>1</mn></mtd></mtr><mtr><mtd style="border-bottom:0.06em solid;padding-left:0pt;padding-right:5.9776pt"><mo>+</mo></mtd><mtd style="border-bottom:0.06em solid;padding-left:5.9776pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="border-bottom:0.06em solid;padding-left:5.9776pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="border-bottom:0.06em solid;padding-left:5.9776pt;padding-right:0pt"><mn>1</mn></mtd></mtr><mtr><mtd style="padding-left:0pt;padding-right:5.9776pt"><mrow></mrow></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>0</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:5.9776pt"><mn>1</mn></mtd><mtd style="padding-left:5.9776pt;padding-right:0pt"><mn>0</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{rrrr}
+  &amp;   &amp; 1 &amp;   \\
+  &amp; 0 &amp; 0 &amp; 1 \\
++ &amp; 0 &amp; 0 &amp; 1 \\
+\hline
+  &amp; 0 &amp; 1 &amp; 0
+\end{array}</annotation></semantics></math></div>
+<p>Perceba o seguinte: quando queremos somar “1” com “1” em binário, não podemos colocar o resultado “2”, porque isso ultrapassaria o limite do sistema. Imagine que você quer somar 25+25. Você</p>
+<ul>
+<li>soma 5+5 primeiro, que dá 10;</li>
+<li>passa a dezena do dez para a próxima casa, o famoso “vai um”;</li>
+<li>soma 2+2, que dá 4. Mais 1, do “vai um” que subiu;</li>
+<li>no final, chegamos no resultado “50”, que é o valor certo.</li>
+</ul>
+<p>Em binário, estamos fazendo a mesma coisa:</p>
+<ul>
+<li>soma <code>0001</code>+<code>0001</code> primeiro, que dá <code>0010</code> (lembre-se, estamos somando primeiro as unidades);</li>
+<li>passa o 1 da dezena para a próxima casa, o famoso “vai um”;</li>
+<li>soma 0+0, que dá 0. Mais 1, do “vai um” que subiu;</li>
+<li>no final, chegamos no resultado <code>0010</code>, que é o valor certo.</li>
+</ul>
+<p>Em inglês, o “vai um” é chamado de <em>carry</em> e é padrão de nomenclatura que vocês acharão por aí. Por isso, de agora em diante, o chamaremos assim.</p>
+<h3 id="descobrindo-um-padrão-interessante">Descobrindo um padrão interessante</h3>
+<p>Olha só, se pararmos para pensar, dá até para achar um padrão nessas somas de binários. Não é como se precisássemos achar todos os padrões entre 0 e 9. É só entre 0 e 1. Vamos tentar montar uma tabelinha para descobrir essas somas:</p>
+<figure><table><thead><tr><th>A</th><th>B</th><th>Resultado</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0 (já vamos falar desse caso)</td></tr></tbody></table></figure>
+<p>Se você for atento ao post anterior, você vai descobrir de onde é que essa tabelinha existe: <strong>A CONDIÇÃO XOR</strong>! Quando estamos somando dois números binários no computador, estamos apenas aplicando a condição do OU eXclusivo, o XOR. Se a gente conseguisse fazer um dispositivo, usando transistores, que simulasse esse comportamento do XOR, dava pra somar dois números binários! Para nossa sorte, existe, e já vamos montar ele já, já. Antes disso vamos dar uma olhada naquele caso ali.</p>
+<p>Perceba que se eu somar <code>0001</code>+<code>0001</code>, eu vou ter um “vai um”. Isso é o que chamamos de <em>carry</em>. Ele é um tópico interessante e apartado porque dá pra calcular ele utilizando outra tabelinha.</p>
+<figure><table><thead><tr><th>A</th><th>B</th><th>Carry</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></tbody></table></figure>
+<p>Novamente, podemos notar certa semelhança entre essa tabela e a do post anterior. Ela é, nada mais, nada menos, do que uma <strong>CONDIÇÃO “E”</strong>. Perceba, eu só vou ter <em>carry</em> quando os dois valores forem verdadeiros, 1.</p>
+<p>Bom, com isso, acho que já dá para juntar os dois conceitos.</p>
+<h3 id="transformando-conceitos-em-realidade">Transformando conceitos em realidade</h3>
+<p>Se existisse uma maneira de transformar esses operadores “XOR” e “E” em coisas físicas, reais, peças de eletrônica, daria para ver na prática essas tabelas funcionando.</p>
+<p>Então, existe. Vamos usar aqui o site <a href="https://logic.ly/">Logic.ly</a> como demonstração.</p>
+<p>Vamos começar: vou adicionar dois interruptores que vão fazer aqui o papel de transistor. Eles vão ser o nosso 1 e 0. E vou conectá-los a uma condicional lógica, a condicional “XOR”.</p>
+<figure class="aligncenter"><img alt="" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-primeira-maquinas-de-somar/porta-xor.png"/></figure>
+<p>Cada uma das condicionais ou portas tem um símbolo específico. Esse é a do “XOR”. Ao longo do post, vamos descobrindo um por um. O que devemos nos atentar agora é se ela corresponde ao que vimos na tabela.</p>
+<figure class="aligncenter"><img alt="" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-primeira-maquinas-de-somar/porta-xor-1-0.png"/></figure>
+<figure class="aligncenter"><img alt="" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-primeira-maquinas-de-somar/porta-xor-0-1.png"/></figure>
+<figure class="aligncenter"><img alt="" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-primeira-maquinas-de-somar/porta-xor-1-1.png"/></figure>
+<p>Como podemos ver, realmente, ela segue todos os conceitos da tabela que montamos, ou seja, estamos no caminho certo.</p>
+<p>Entretanto, isso não seria o suficiente para montar nossa máquina de somar 1 com 1 em binário. Na última imagem acima, podemos perceber que, se eu adicionar um mais um, a lâmpada não acende. Como vamos tratar o <em>carry</em>?</p>
+<p>Ora, muito simples. Se já sabemos que a tabela para calcular o <em>carry</em> é a tabela da condicional “E”, é só adicioná-la ao diagrama.</p>
+<figure class="aligncenter"><img alt="" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-primeira-maquinas-de-somar/ha-0-0.png"/></figure>
+<figure class="aligncenter"><img alt="" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-primeira-maquinas-de-somar/ha-1-0.png"/></figure>
+<figure class="aligncenter"><img alt="" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-primeira-maquinas-de-somar/ha-0-1.png"/></figure>
+<figure class="aligncenter"><img alt="" loading="lazy" src="/img/posts/2026-09-escovando-bits-criando-nossa-primeira-maquinas-de-somar/ha-1-1.png"/></figure>
+<p>Pronto, adicionando a condicional “E”, já podemos calcular o valor do <em>carry</em> também. Isso é o que chamamos de <em>half-adder</em>. Ele já consegue calcular parte do que precisamos, mas ainda tem alguns pontos para melhorar e transformar isso num <em>full-adder</em> e, aí sim, somar 1+1.</p>
+<p>Por enquanto, é só isso. Amanhã voltamos com mais para continuar a nossa série!</p>

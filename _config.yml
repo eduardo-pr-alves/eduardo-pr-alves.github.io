@@ -1,0 +1,37 @@
+title: "Eduardo Ribeiro"
+journal_name: "diário do eduardo"
+tagline: "pensamentos, links e coisas da vida"
+description: "Blog pessoal de Eduardo Ribeiro."
+author: "Eduardo Ribeiro"
+url: "https://eduardo-pr-alves.github.io"
+baseurl: ""
+lang: pt-BR
+timezone: America/Sao_Paulo
+
+permalink: /:year/:month/:day/:title/
+paginate: 10
+paginate_path: "/pagina/:num/"
+
+excerpt_separator: "<!--more-->"
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+
+plugins:
+  - jekyll-feed
+  - jekyll-paginate
+
+feed:
+  path: feed.xml
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor

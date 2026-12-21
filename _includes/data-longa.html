@@ -1,0 +1,1 @@
+{%- assign d = include.data -%}{%- assign w = d | date: "%w" | plus: 0 -%}{%- assign m = d | date: "%-m" | minus: 1 -%}{{ site.data.pt.dias[w] }}, {{ d | date: "%-d" }} de {{ site.data.pt.meses[m] }} de {{ d | date: "%Y" }}

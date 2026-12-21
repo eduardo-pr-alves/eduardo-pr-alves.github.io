@@ -1,0 +1,48 @@
+---
+layout: default
+title: arquivo
+permalink: /arquivo/
+---
+<div class="dia">arquivo</div>
+<div class="entrada"><div class="entrada-texto">
+{%- assign anos = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
+{%- for a in anos %}
+<h3 class="arq-ano" id="ano-{{ a.name }}">{{ a.name }}</h3>
+  {%- assign meses = a.items | group_by_exp: "p", "p.date | date: '%m'" %}
+  {%- for m in meses %}
+  {%- assign im = m.name | plus: 0 | minus: 1 %}
+<div class="arq-mes">{{ site.data.pt.meses[im] }}</div>
+<ul class="arq-lista">
+    {%- for p in m.items %}
+  <li><span class="miudo">{{ p.date | date: "%d/%m" }}</span> <a href="{{ p.url | relative_url }}">{{ p.title | default: "(sem assunto)" }}</a></li>
+    {%- endfor %}
+</ul>
+  {%- endfor %}
+{%- endfor %}
+
+{%- if site.categories.size > 0 %}
+<h3 class="arq-ano">por categoria</h3>
+  {%- assign cats = site.categories | sort %}
+  {%- for c in cats %}
+<div class="arq-mes" id="cat-{{ c[0] | slugify }}">{{ c[0] }}</div>
+<ul class="arq-lista">
+    {%- for p in c[1] %}
+  <li><span class="miudo">{{ p.date | date: "%d/%m/%Y" }}</span> <a href="{{ p.url | relative_url }}">{{ p.title | default: "(sem assunto)" }}</a></li>
+    {%- endfor %}
+</ul>
+  {%- endfor %}
+{%- endif %}
+
+{%- if site.tags.size > 0 %}
+<h3 class="arq-ano">por tag</h3>
+  {%- assign cats = site.tags | sort %}
+  {%- for c in cats %}
+<div class="arq-mes" id="tag-{{ c[0] | slugify }}">{{ c[0] }}</div>
+<ul class="arq-lista">
+    {%- for p in c[1] %}
+  <li><span class="miudo">{{ p.date | date: "%d/%m/%Y" }}</span> <a href="{{ p.url | relative_url }}">{{ p.title | default: "(sem assunto)" }}</a></li>
+    {%- endfor %}
+</ul>
+  {%- endfor %}
+{%- endif %}
+</div></div>
