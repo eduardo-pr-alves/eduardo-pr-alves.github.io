@@ -1,7 +1,7 @@
 # Eduardo Ribeiro
 
 Site pessoal e blog de Eduardo Pereira Ribeiro Alves, publicado em
-<https://eduardo-pr-alves.github.io/>. Visual limpo, em coluna única, com modo escuro automático.
+<https://eduardo-pr-alves.github.io/>. Visual moderno com banner, barra lateral, posts em cartões e modo escuro automático.
 
 As postagens vieram do WordPress de [epribeiro.com.br](https://epribeiro.com.br/) e mantêm os mesmos
 endereços (`/2026/10/17/go-e-o-futuro-do-backend/`, por exemplo). Cada post tem um link
@@ -20,9 +20,11 @@ title: "Título do post"
 date: 2026-12-21 20:30:00 -0300
 categories: [pensamentos]
 tags: [vida, música]
+imagem: /img/posts/minha-capa.jpg   # opcional: capa na página inicial
 ---
 
-Texto em Markdown. A página inicial mostra o começo do texto como resumo.
+Texto em Markdown. A página inicial mostra o começo do texto como resumo e usa a primeira
+imagem do post como capa (ou a de `imagem`; `sem_capa: true` desliga).
 ```
 
 Imagens dos posts ficam em `img/posts/`; as fotos do álbum, em `img/fotos/` (qualquer imagem
@@ -32,8 +34,8 @@ colocada lá aparece em `/fotos/`).
 
 ```
 _config.yml           título, subtítulo, paginação e endereços
-_layouts/             default (topo e rodapé), post e pagina
-_includes/            data por extenso, tempo de leitura, links das redes sociais
+_layouts/             default (banner, barra lateral e rodapé), post e pagina
+_includes/            barra lateral, capa, selo de categoria, data, tempo de leitura, redes sociais
 _data/pt.yml          nomes dos meses em português
 _posts/               as postagens
 index.html            página inicial (10 posts por página)

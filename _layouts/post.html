@@ -1,12 +1,12 @@
 ---
 layout: default
 ---
-<article class="post">
+<article class="cartao post">
   <header class="post-cabeca">
     <p class="meta">
+      {% include selo.html cats=page.categories %}
       <time datetime="{{ page.date | date_to_xmlschema }}">{% include data.html data=page.date %}</time>
       · {% include leitura.html texto=content %}
-      {%- for c in page.categories %} · <a class="cat" href="{{ '/arquivo/' | relative_url }}#{{ c | slugify }}">{{ c }}</a>{% endfor %}
     </p>
     <h1>{{ page.title }}</h1>
   </header>
@@ -15,22 +15,23 @@ layout: default
     {{ content }}
   </div>
 
-  {%- if page.tags.size > 0 %}
-  <ul class="tags" aria-label="Tags">
-    {%- for t in page.tags %}<li><a href="{{ '/arquivo/' | relative_url }}#{{ t | slugify }}">#{{ t }}</a></li>{% endfor %}
-  </ul>
-  {%- endif %}
-
-  {%- if page.original %}
-  <p class="nota">Publicado originalmente em <a href="{{ page.original }}">epribeiro.com.br</a>.</p>
-  {%- endif %}
+  <footer class="post-pe">
+    {%- if page.tags.size > 0 %}
+    <ul class="tags" aria-label="Tags">
+      {%- for t in page.tags %}<li><a href="{{ '/arquivo/' | relative_url }}#{{ t | slugify }}">#{{ t }}</a></li>{% endfor %}
+    </ul>
+    {%- endif %}
+    {%- if page.original %}
+    <p class="nota">Publicado originalmente em <a href="{{ page.original }}">epribeiro.com.br</a>.</p>
+    {%- endif %}
+  </footer>
 </article>
 
 <nav class="vizinhos" aria-label="Outros posts">
   {%- if page.previous %}
-  <a class="vizinho" href="{{ page.previous.url | relative_url }}"><small>← Anterior</small><span>{{ page.previous.title }}</span></a>
+  <a class="cartao vizinho" href="{{ page.previous.url | relative_url }}"><small>← Anterior</small><span>{{ page.previous.title }}</span></a>
   {%- else %}<span></span>{% endif %}
   {%- if page.next %}
-  <a class="vizinho prox" href="{{ page.next.url | relative_url }}"><small>Próximo →</small><span>{{ page.next.title }}</span></a>
+  <a class="cartao vizinho prox" href="{{ page.next.url | relative_url }}"><small>Próximo →</small><span>{{ page.next.title }}</span></a>
   {%- endif %}
 </nav>

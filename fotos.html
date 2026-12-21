@@ -3,10 +3,12 @@ layout: default
 title: Fotos
 permalink: /fotos/
 ---
-<header class="pagina-cabeca"><h1>Fotos</h1></header>
+<div class="cartao post">
+<header class="post-cabeca"><h1>Fotos</h1></header>
 <div class="galeria galeria-grande">
   {%- assign fotos = site.static_files | where_exp: "f", "f.path contains '/img/fotos/'" | sort: "name" | reverse %}
   {%- for f in fotos %}
   <a href="{{ f.path | relative_url }}"><img src="{{ f.path | relative_url }}" alt="" loading="lazy"></a>
   {%- endfor %}
+</div>
 </div>

@@ -6,8 +6,7 @@
   <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
   <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 160 }}">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#151618" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#2f5fd0">
   <link rel="stylesheet" href="{{ '/css/site.css' | relative_url }}">
   <link rel="icon" href="{{ '/img/favicon.svg' | relative_url }}" type="image/svg+xml">
   {% feed_meta %}
@@ -18,11 +17,14 @@
   </script>
 </head>
 <body>
-  <header class="topo">
-    <div class="largura topo-linha">
+  <header class="banner">
+    <div class="largura banner-linha">
       <a class="marca" href="{{ '/' | relative_url }}">
-        <img src="{{ '/img/userpic.svg' | relative_url }}" width="32" height="32" alt="">
-        <span>{{ site.title }}</span>
+        <img src="{{ '/img/userpic.svg' | relative_url }}" width="48" height="48" alt="">
+        <span>
+          <strong>{{ site.title }}</strong>
+          <small>{{ site.tagline }}</small>
+        </span>
       </a>
       <nav class="nav" aria-label="Seções">
         {%- assign secao = page.url | split: '/' | slice: 1, 1 | first %}
@@ -34,17 +36,19 @@
     </div>
   </header>
 
-  <main class="largura">
-    {{ content }}
-  </main>
+  <div class="largura grade">
+    <main>
+      {{ content }}
+    </main>
+    <aside class="lateral" aria-label="Barra lateral">
+      {% include lateral.html %}
+    </aside>
+  </div>
 
   <footer class="rodape">
     <div class="largura rodape-linha">
       <span>© {{ site.time | date: "%Y" }} {{ site.author }}</span>
-      <span class="rodape-links">
-        {% include redes.html %}
-        <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
-      </span>
+      <span class="icones">{% include redes.html %}</span>
     </div>
   </footer>
 </body>
