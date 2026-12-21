@@ -3,9 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title }} - {% endif %}{{ site.journal_name }}</title>
+  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
   <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 160 }}">
-  <link rel="stylesheet" href="{{ '/css/lj.css' | relative_url }}">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151618" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="{{ '/css/site.css' | relative_url }}">
   <link rel="icon" href="{{ '/img/favicon.svg' | relative_url }}" type="image/svg+xml">
   {% feed_meta %}
   <script>
@@ -15,37 +18,34 @@
   </script>
 </head>
 <body>
-<div id="pagina">
-
-  <div id="topo">
-    <div id="topo-titulo">
-      <a href="{{ '/' | relative_url }}">{{ site.journal_name }}</a>
+  <header class="topo">
+    <div class="largura topo-linha">
+      <a class="marca" href="{{ '/' | relative_url }}">
+        <img src="{{ '/img/userpic.svg' | relative_url }}" width="32" height="32" alt="">
+        <span>{{ site.title }}</span>
+      </a>
+      <nav class="nav" aria-label="Seções">
+        {%- assign secao = page.url | split: '/' | slice: 1, 1 | first %}
+        <a href="{{ '/' | relative_url }}"{% if page.layout == 'post' or page.url == '/' or secao == 'pagina' %} aria-current="page"{% endif %}>Blog</a>
+        <a href="{{ '/arquivo/' | relative_url }}"{% if secao == 'arquivo' %} aria-current="page"{% endif %}>Arquivo</a>
+        <a href="{{ '/fotos/' | relative_url }}"{% if secao == 'fotos' %} aria-current="page"{% endif %}>Fotos</a>
+        <a href="{{ '/sobre/' | relative_url }}"{% if secao == 'sobre' %} aria-current="page"{% endif %}>Sobre</a>
+      </nav>
     </div>
-    <div id="topo-sub">{{ site.tagline }}</div>
-  </div>
+  </header>
 
-  <div id="menu">
-    <a href="{{ '/' | relative_url }}">diário</a> |
-    <a href="{{ '/arquivo/' | relative_url }}">arquivo</a> |
-    <a href="{{ '/sobre/' | relative_url }}">info do usuário</a> |
-    <a href="{{ '/fotos/' | relative_url }}">fotos</a> |
-    <a href="{{ '/feed.xml' | relative_url }}">rss</a>
-  </div>
+  <main class="largura">
+    {{ content }}
+  </main>
 
-  <table id="corpo" cellspacing="0" cellpadding="0">
-    <tr>
-      <td id="lateral" valign="top">{% include lateral.html %}</td>
-      <td id="conteudo" valign="top">{{ content }}</td>
-    </tr>
-  </table>
-
-  <div id="rodape">
-    {{ site.title }} &middot; feito à mão desde sempre &middot;
-    <span class="selo">HTML 4.01</span>
-    <span class="selo">CSS</span>
-    <span class="selo selo-800">melhor em 800x600</span>
-  </div>
-
-</div>
+  <footer class="rodape">
+    <div class="largura rodape-linha">
+      <span>© {{ site.time | date: "%Y" }} {{ site.author }}</span>
+      <span class="rodape-links">
+        {% include redes.html %}
+        <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+      </span>
+    </div>
+  </footer>
 </body>
 </html>
